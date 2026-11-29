@@ -1,0 +1,30 @@
+.lc-ptts {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-bottom: 8px;
+}
+
+.lc-ptts-desc,
+.lc-ptts-note {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 18px;
+}
+
+.lc-ptts-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.lc-ptts-label {
+    color: var(--header-primary);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.lc-ptts-warn {
+    color: var(--text-danger);
+    font-size: 13px;
+}
