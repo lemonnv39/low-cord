@@ -1,4 +1,4 @@
-// Vencord ba7aede
+// Vencord 0552904
 // Standalone: true
 // Platform: Universal
 // Updater Disabled: true
