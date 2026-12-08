@@ -14,7 +14,7 @@ import { t } from "@lowcord/i18n";
 import settingsPlugin from "@plugins/_core/settings";
 import definePlugin, { IconProps } from "@utils/types";
 import { VoiceState } from "@vencord/discord-types";
-import { Menu, RelationshipStore, UserStore, VoiceStateStore } from "@webpack/common";
+import { Menu, RelationshipStore, Tooltip, UserStore, VoiceStateStore } from "@webpack/common";
 
 import {
     flushNow,
@@ -229,6 +229,27 @@ export function toggleTracked(id: string): void {
     });
 }
 
+/** Bouton œil en haut de la carte de profil (à gauche de « ajouter en ami »). */
+function ProfileEyeButton({ user }: { user?: { id?: string; bot?: boolean; }; }) {
+    const id = user?.id;
+    if (!isSnowflake(id) || id === UserStore.getCurrentUser()?.id) return null;
+    return (
+        <Tooltip text={t("plog.eye")}>
+            {tp => (
+                <button
+                    {...tp}
+                    type="button"
+                    className="lc-plog-eye"
+                    aria-label={t("plog.eye")}
+                    onClick={e => { e.stopPropagation(); openProfileLogs(id); }}
+                >
+                    <EyeIcon width={18} height={18} />
+                </button>
+            )}
+        </Tooltip>
+    );
+}
+
 const userContextPatch: NavContextMenuPatchCallback = (children, { user }) => {
     const id = user?.id;
     if (!isSnowflake(id)) return;
@@ -250,6 +271,21 @@ export default definePlugin({
     authors: [],
     tags: ["Friends", "Utility"],
     settings,
+
+    patches: [
+        {
+            // Carte de profil (popout) : rangée de boutons sur la bannière.
+            find: "shouldShowTooltip:null===",
+            replacement: {
+                match: /children:\[(?=\(0,\i\.jsx\)\(\i,\{shouldShowTooltip:null===\i\.interactionType,user:(\i))/,
+                replace: "children:[$self.renderEye($1),"
+            }
+        }
+    ],
+
+    renderEye(user: { id?: string; }) {
+        return <ProfileEyeButton key="lc-plog-eye" user={user} />;
+    },
 
     contextMenus: {
         "user-context": userContextPatch
