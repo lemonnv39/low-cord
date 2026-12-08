@@ -280,6 +280,14 @@ export default definePlugin({
                 match: /children:\[(?=\(0,\i\.jsx\)\(\i,\{shouldShowTooltip:null===\i\.interactionType,user:(\i))/,
                 replace: "children:[$self.renderEye($1),"
             }
+        },
+        {
+            // Profil sur le côté d'un MP : même rangée de boutons.
+            find: '"user-profile-sidebar-redesign"',
+            replacement: {
+                match: /children:\[(?=\(0,\i\.jsx\)\(\i\.\i,\{user:(\i),themeType:\i\.\i\.SIDEBAR\}\))/,
+                replace: "children:[$self.renderEye($1),"
+            }
         }
     ],
 
