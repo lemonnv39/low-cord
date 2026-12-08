@@ -46,6 +46,7 @@ const BY_PLUGIN: Record<string, Category> = {
     ClearFriends: "social",
     RelationshipNotifier: "social",
     PlatformIndicators: "social",
+    ProfileLogs: "social",
     // Outils
     TokenImporter: "tools",
     ImageToolkit: "tools",

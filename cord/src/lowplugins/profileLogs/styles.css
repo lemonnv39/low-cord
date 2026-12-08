@@ -1,0 +1,226 @@
+.lc-plog-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 4px 0 12px;
+}
+
+.lc-plog-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.lc-plog-muted {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.lc-plog-mono {
+    font-family: var(--font-code);
+    font-size: 13px;
+}
+
+.lc-plog-nowrap {
+    white-space: nowrap;
+}
+
+.lc-plog-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 260px;
+    overflow-y: auto;
+    border-radius: 8px;
+    background: var(--background-secondary);
+}
+
+.lc-plog-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 10px;
+    color: var(--text-normal);
+    font-size: 14px;
+}
+
+.lc-plog-row + .lc-plog-row {
+    border-top: 1px solid var(--background-modifier-accent);
+}
+
+.lc-plog-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border-radius: 50%;
+}
+
+.lc-plog-voice-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+/* heatmap */
+.lc-plog-heatmap {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.lc-plog-heatmap-row {
+    display: grid;
+    grid-template-columns: 34px repeat(24, 1fr);
+    gap: 3px;
+    align-items: center;
+}
+
+.lc-plog-heatmap-day,
+.lc-plog-heatmap-hour {
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+.lc-plog-heatmap-cell {
+    aspect-ratio: 1;
+    border-radius: 3px;
+    background: var(--background-modifier-accent);
+}
+
+.lc-plog-heatmap-cell[data-on] {
+    background: var(--brand-500, #5865f2);
+}
+
+/* avatars */
+.lc-plog-avatars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.lc-plog-avatar {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--background-secondary);
+}
+
+.lc-plog-avatar-lost {
+    color: var(--text-muted);
+    font-weight: 600;
+    cursor: default;
+}
+
+/* messages */
+.lc-plog-msglist {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.lc-plog-msg {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--background-secondary);
+}
+
+.lc-plog-msg-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.lc-plog-jump {
+    margin-left: auto;
+    color: var(--text-link);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.lc-plog-jump:hover {
+    text-decoration: underline;
+}
+
+.lc-plog-tag {
+    padding: 0 6px;
+    border-radius: 4px;
+    color: var(--text-muted);
+    font-size: 11px;
+    background: var(--background-modifier-accent);
+}
+
+.lc-plog-tag-red {
+    color: var(--text-danger, #f23f43);
+}
+
+.lc-plog-msg-old {
+    color: var(--text-muted);
+    font-size: 13px;
+    text-decoration: line-through;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.lc-plog-msg-content {
+    color: var(--text-normal);
+    font-size: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.lc-plog-msg-media {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.lc-plog-thumb {
+    max-width: 160px;
+    max-height: 120px;
+    border-radius: 6px;
+    object-fit: cover;
+}
+
+.lc-plog-file {
+    color: var(--text-link);
+    font-size: 13px;
+}
+
+.lc-plog-actions,
+.lc-plog-tab-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* onglet */
+.lc-plog-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.lc-plog-intro {
+    color: var(--text-normal);
+}
+
+.lc-plog-who {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.lc-plog-who-avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+}
