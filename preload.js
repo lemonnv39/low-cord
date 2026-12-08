@@ -1,4 +1,4 @@
-// Vencord 6860ebf
+// Vencord e8fc9d8
 // Standalone: true
 // Platform: Universal
 // Updater Disabled: true
