@@ -1,4 +1,4 @@
-// Vencord 004705d
+// Vencord 0ed6d35
 // Standalone: true
 // Platform: Universal
 // Updater Disabled: true
