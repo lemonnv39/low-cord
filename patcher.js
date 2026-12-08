@@ -1,4 +1,4 @@
-// Vencord 0552904
+// Vencord 6860ebf
 // Standalone: true
 // Platform: Universal
 // Updater Disabled: true
