@@ -22,7 +22,7 @@ import { ChannelStore, Menu, UserStore } from "@webpack/common";
 import type { ReactElement } from "react";
 
 import { confirmClean, openCleaner, useEngine } from "./CleanerModal";
-import { loadHistory, setBackupWanted, setBaseDelay, state, stop, Target } from "./engine";
+import { loadHistory, setBaseDelay, state, stop, Target } from "./engine";
 
 const settings = definePluginSettings({
     delayMs: {
@@ -35,7 +35,16 @@ const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         description: "Before cleaning a DM or group, save the whole conversation as an .html file in its MessageLogger folder",
         default: true,
-        onChange: (v: boolean) => setBackupWanted(v),
+    },
+    leaveGroupAfterClean: {
+        type: OptionType.BOOLEAN,
+        description: "After cleaning a group, leave it (can also be chosen before each clean)",
+        default: false,
+    },
+    leaveSilently: {
+        type: OptionType.BOOLEAN,
+        description: "Leave groups without notifying the members (no \"X left the group\" message)",
+        default: true,
     },
 });
 
@@ -139,7 +148,6 @@ export default definePlugin({
 
     start() {
         setBaseDelay(settings.store.delayMs);
-        setBackupWanted(settings.store.backupBeforeClean);
         loadHistory();
         addHeaderBarButton("MessageCleaner", HeaderButton, 7);
     },

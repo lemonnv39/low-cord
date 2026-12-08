@@ -8,9 +8,10 @@
 // actions de masse, liste à garder, vitesse, avancement en direct.
 
 import { useSettings } from "@api/Settings";
+import { Switch } from "@components/Switch";
 import { Forms } from "@lowcord/compat";
 import { confirmClean, useEngine } from "@lowplugins/messageCleaner/CleanerModal";
-import { stop as stopMessages, Target } from "@lowplugins/messageCleaner/engine";
+import { defaultOptions, setDefaultOption, stop as stopMessages, Target } from "@lowplugins/messageCleaner/engine";
 import { classNameFactory } from "@utils/css";
 import { Alerts, ChannelStore, GuildStore, RelationshipStore, useEffect, useState, useStateFromStores } from "@webpack/common";
 
@@ -246,6 +247,31 @@ function Progress() {
     );
 }
 
+// ── Choix par défaut avant un nettoyage de MP / groupe ───────────────────────
+function OptionRow({ name, desc, checked, disabled, onChange }: { name: I18nKey; desc: I18nKey; checked: boolean; disabled?: boolean; onChange(v: boolean): void; }) {
+    return (
+        <div className={ocl("row")}>
+            <div className={ocl("text")}>
+                <div className={ocl("name")}>{t(name)}</div>
+                <div className={ocl("desc")}>{t(desc)}</div>
+            </div>
+            <Switch checked={checked} disabled={disabled} onChange={onChange} />
+        </div>
+    );
+}
+
+function CleanDefaults() {
+    useSettings(["plugins.MessageCleaner.backupBeforeClean", "plugins.MessageCleaner.leaveGroupAfterClean", "plugins.MessageCleaner.leaveSilently"] as any);
+    const o = defaultOptions();
+    return (
+        <>
+            <OptionRow name="mc.optBackup" desc="mc.optBackupDesc" checked={o.backup} onChange={v => setDefaultOption("backupBeforeClean", v)} />
+            <OptionRow name="mc.optLeave" desc="mc.optLeaveDesc" checked={o.leave} onChange={v => setDefaultOption("leaveGroupAfterClean", v)} />
+            <OptionRow name="mc.optSilent" desc="mc.optSilentDesc" checked={o.silent} disabled={!o.leave} onChange={v => setDefaultOption("leaveSilently", v)} />
+        </>
+    );
+}
+
 // ── Section ──────────────────────────────────────────────────────────────────
 export function CleanerSection() {
     const s = useSettings(["plugins.Settings.lowcordCleanerFast", "plugins.Settings.lowcordCleanerKeep"] as any);
@@ -292,6 +318,8 @@ export function CleanerSection() {
                         />
                     </div>
                 </div>
+
+                <CleanDefaults />
 
                 <div className={cl("bulk")}>
                     <BulkGrid busy={a.running} />

@@ -61,6 +61,17 @@ export const PLUGIN_STRINGS: Record<Lang, Record<string, PluginStrings>> = {
         RecIndicator: {
             description: "Affiche un badge REC à côté des membres du vocal qui ont activé les clips Discord (ils peuvent enregistrer ta voix). Visible seulement dans le salon où tu es",
         },
+        ProfileLogs: {
+            description: "Garde en local l'historique des personnes que tu suis : statuts et heures d'activité, messages (modifiés et supprimés), vocal, pseudos et avatars. Clic droit sur quelqu'un → « Profil logs ». Rien n'est envoyé",
+            settings: {
+                autoTrackFriends: { name: "Suivre tous mes amis", description: "En plus des personnes ajoutées à la main" },
+                logMessages: { name: "Garder les messages", description: "Texte et liens des médias, en local" },
+                logVoiceActivity: { name: "Garder l'activité vocale", description: "Arrivées, départs, déplacements, micro, casque, stream et caméra" },
+                maxPresenceEntries: { name: "Statuts gardés", description: "Par personne" },
+                maxMessageEntries: { name: "Messages gardés", description: "Par personne" },
+                maxVoiceEntries: { name: "Événements vocaux gardés", description: "Par personne" },
+            },
+        },
         VoiceJoinLog: {
             description: "Note qui arrive et qui part dans le salon vocal où tu es (seulement pendant que tu y es). Clic droit sur un salon vocal → « Voir les logs de joins » : heure, compte, ID et action (rejoint, parti, déplacé)",
         },
@@ -190,6 +201,8 @@ export const PLUGIN_STRINGS: Record<Lang, Record<string, PluginStrings>> = {
             settings: {
                 delayMs: { name: "Pause entre deux suppressions (ms)", description: "Plus bas = plus rapide. Si c'est trop rapide, Discord ralentit et low-cord s'adapte tout seul" },
                 backupBeforeClean: { name: "Sauvegarde avant nettoyage", description: "Avant de vider un MP ou un groupe, enregistre toute la conversation en .html dans son dossier du journal MessageLogger (réglages des médias : ceux d'ExportMessages)" },
+                leaveGroupAfterClean: { name: "Quitter le groupe après le nettoyage", description: "Une fois un groupe vidé, le quitter (se choisit aussi avant chaque nettoyage)" },
+                leaveSilently: { name: "Quitter sans prévenir", description: "Les membres ne voient pas le message « X a quitté le groupe »" },
             },
         },
         ClearFriends: {

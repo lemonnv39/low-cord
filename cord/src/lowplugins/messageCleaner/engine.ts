@@ -31,6 +31,17 @@ export interface Target {
     id: string;
     name: string;
     icon?: string;
+    /** choix faits dans la confirmation ; sinon réglages par défaut */
+    opts?: CleanOptions;
+}
+
+export interface CleanOptions {
+    /** MP / groupe : sauvegarde .html complète avant de supprimer */
+    backup: boolean;
+    /** groupe : le quitter une fois vidé */
+    leave: boolean;
+    /** quitter sans que les membres voient « X a quitté le groupe » */
+    silent: boolean;
 }
 
 export interface RunRecord {
@@ -57,6 +68,9 @@ export interface RunRecord {
     /** fichier .html écrit avant le nettoyage, dans le dossier de la conversation du journal */
     backupFile?: string;
     backupCount?: number;
+    /** groupe quitté après le nettoyage (silent = sans message aux membres) */
+    left?: "silent" | "normal";
+    leaveFailed?: boolean;
 }
 
 // ── Réglage de vitesse (mis à jour depuis les réglages du plugin) ────────────
@@ -93,12 +107,22 @@ export function setBaseDelay(ms: number) {
     baseDelay = Math.min(5000, Math.max(250, Math.round(ms) || 700));
 }
 
-/** Sauvegarde .html d'un MP / groupe avant de le vider. */
-let backupWanted = true;
-export function setBackupWanted(on: boolean) {
-    backupWanted = on;
+/**
+ * Choix par défaut (réglages de Message Cleaner, aussi dans l'onglet
+ * Cleaner). Lus à chaque lancement : ils marchent même plugin désactivé.
+ */
+const prefs = () => (Settings.plugins.MessageCleaner ?? {}) as Record<string, any>;
+export function defaultOptions(): CleanOptions {
+    const p = prefs();
+    return {
+        backup: p.backupBeforeClean !== false,
+        leave: p.leaveGroupAfterClean === true,
+        silent: p.leaveSilently !== false,
+    };
 }
-export const isBackupWanted = () => backupWanted;
+export function setDefaultOption(key: "backupBeforeClean" | "leaveGroupAfterClean" | "leaveSilently", on: boolean) {
+    Settings.plugins.MessageCleaner[key] = on;
+}
 
 // ── État partagé avec l'interface ────────────────────────────────────────────
 export const state = {
@@ -365,7 +389,8 @@ async function runTarget(target: Target) {
         if (channelId) markOwnCleaning(channelId, true);
 
         // MP ou groupe : sauvegarde complète avant de supprimer quoi que ce soit.
-        if (backupWanted && channelId && canBackup(channelId)) {
+        const opts = target.opts ?? defaultOptions();
+        if (opts.backup && channelId && canBackup(channelId)) {
             run.phase = "backup";
             emit();
             backupCancel = { canceled: false };
@@ -395,6 +420,10 @@ async function runTarget(target: Target) {
         if (target.kind === "server") await cleanServer(target.id, run, me);
         else await cleanChannel(channelId!, run, me);
         run.status = "done";
+
+        // Groupe vidé : on le quitte si demandé. Seulement après un
+        // nettoyage complet, jamais après un arrêt ou une erreur.
+        if (opts.leave && target.kind === "group" && channelId && !stopRequested) await leaveGroup(channelId, opts.silent, run);
     } catch (e: any) {
         if (e instanceof StopError) run.status = "stopped";
         else {
@@ -410,6 +439,26 @@ async function runTarget(target: Target) {
         emit();
     }
     return run;
+}
+
+async function leaveGroup(channelId: string, silent: boolean, run: RunRecord) {
+    for (let attempt = 0; attempt < 4; attempt++) {
+        try {
+            // silent=true : comme « Quitter sans prévenir » de Discord, aucun
+            // message « X a quitté le groupe » n'est montré aux membres.
+            await RestAPI.del({ url: `/channels/${channelId}${silent ? "?silent=true" : ""}` });
+            run.left = silent ? "silent" : "normal";
+            return;
+        } catch (e: any) {
+            if (e?.status === 429) {
+                await sleep((Number(e?.body?.retry_after) || 2) * 1000 + 250);
+                continue;
+            }
+            logger.error("Impossible de quitter le groupe", channelId, e?.status, e?.body?.message ?? e);
+            break;
+        }
+    }
+    run.leaveFailed = true;
 }
 
 export function enqueue(targets: Target[]) {

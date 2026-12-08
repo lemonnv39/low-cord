@@ -16,7 +16,7 @@ import { RenderModalProps } from "@vencord/discord-types";
 import { Alerts, ChannelStore, GuildStore, Modal, openModal, RelationshipStore, useEffect, useMemo, UserStore, useState } from "@webpack/common";
 
 import { openBackup, showBackup } from "./backup";
-import { clearHistory, enqueue, exportHistory, isBackupWanted, RunRecord, state, stop, subscribe, Target, TargetKind } from "./engine";
+import { CleanOptions, clearHistory, defaultOptions, enqueue, exportHistory, RunRecord, state, stop, subscribe, Target, TargetKind } from "./engine";
 
 const cl = classNameFactory("lc-mc-");
 
@@ -80,23 +80,75 @@ function serverRows(): Row[] {
 }
 
 // ── Confirmation (jamais de suppression sans accord explicite) ───────────────
+function Check({ checked, onChange, label, desc, disabled }: { checked: boolean; onChange(v: boolean): void; label: string; desc?: string; disabled?: boolean; }) {
+    return (
+        <label className={cl("opt", disabled && "opt-off")}>
+            <input type="checkbox" checked={checked} disabled={disabled} onChange={e => onChange(e.currentTarget.checked)} />
+            <span>
+                <span className={cl("opt-label")}>{label}</span>
+                {desc && <span className={cl("muted", "opt-desc")}>{desc}</span>}
+            </span>
+        </label>
+    );
+}
+
+/** Choix avant de lancer : écrits dans `out`, lu au moment de confirmer. */
+function ConfirmOptions({ out, hasPrivate, hasGroup }: { out: CleanOptions; hasPrivate: boolean; hasGroup: boolean; }) {
+    const [o, setO] = useState<CleanOptions>({ ...out });
+    const set = (patch: Partial<CleanOptions>) => setO(prev => {
+        const next = { ...prev, ...patch };
+        Object.assign(out, next);
+        return next;
+    });
+    if (!hasPrivate) return null;
+    return (
+        <div className={cl("opts")}>
+            <Check
+                checked={o.backup && canSave}
+                disabled={!canSave}
+                onChange={v => set({ backup: v })}
+                label={t("mc.optBackup")}
+                desc={canSave ? t("mc.optBackupDesc") : t("mc.optBackupOff")}
+            />
+            {hasGroup && (
+                <>
+                    <Check checked={o.leave} onChange={v => set({ leave: v })} label={t("mc.optLeave")} desc={t("mc.optLeaveDesc")} />
+                    <Check
+                        checked={o.silent}
+                        disabled={!o.leave}
+                        onChange={v => set({ silent: v })}
+                        label={t("mc.optSilent")}
+                        desc={t("mc.optSilentDesc")}
+                    />
+                </>
+            )}
+        </div>
+    );
+}
+
+// La sauvegarde a besoin du module natif de MessageLogger (écriture du fichier).
+const canSave = !!VencordNative.pluginHelpers.MessageLogger;
+
 export function confirmClean(targets: Target[], onDone?: () => void) {
     if (!targets.length) return;
     const names = targets.slice(0, 6).map(t => t.name).join(", ") + (targets.length > 6 ? ` +${targets.length - 6}` : "");
+    const hasPrivate = targets.some(x => x.kind === "dm" || x.kind === "group" || x.kind === "user");
+    const hasGroup = targets.some(x => x.kind === "group");
+    const opts = defaultOptions();
     Alerts.show({
         title: t("mc.confirmTitle"),
         body: (
             <div className={cl("confirm")}>
                 <p>{t("mc.confirmBody", { names })}</p>
                 <p className={cl("muted")}>{t("mc.confirmNote")}</p>
-                {isBackupWanted() && targets.some(x => x.kind === "dm" || x.kind === "group" || x.kind === "user") && <p className={cl("muted")}>{t("mc.confirmBackup")}</p>}
+                <ConfirmOptions out={opts} hasPrivate={hasPrivate} hasGroup={hasGroup} />
             </div>
         ),
         confirmText: t("mc.confirmGo"),
         cancelText: t("mc.cancel"),
         confirmColor: "red",
         onConfirm() {
-            enqueue(targets);
+            enqueue(targets.map(x => ({ ...x, opts: { ...opts } })));
             onDone?.();
         },
     });
@@ -315,6 +367,8 @@ function History() {
                                     {" · "}<button className={cl("link")} onClick={() => showBackup(r.channelId!, r.backupFile!)}>{t("mc.backupShow")}</button>
                                 </span>
                             )}
+                            {r.left && <span className={cl("row-sub")}>{t(r.left === "silent" ? "mc.leftSilent" : "mc.left")}</span>}
+                            {r.leaveFailed && <span className={cl("row-sub", "row-warn")}>{t("mc.leaveFailed")}</span>}
                         </div>
                     </div>
                 ))}

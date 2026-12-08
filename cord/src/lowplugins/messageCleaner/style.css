@@ -506,3 +506,50 @@
 .lc-mc-link:hover {
     text-decoration: underline;
 }
+
+.lc-mc-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.lc-mc-opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.lc-mc-opt input {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    accent-color: var(--brand-500, #5865f2);
+    cursor: pointer;
+}
+
+.lc-mc-opt > span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.lc-mc-opt-label {
+    color: var(--text-normal);
+    font-weight: 500;
+}
+
+.lc-mc-opt-desc {
+    font-size: 12px;
+}
+
+.lc-mc-opt-off {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.lc-mc-row-warn {
+    color: var(--text-danger, #f23f43);
+}
