@@ -285,7 +285,8 @@ export default definePlugin({
             // Profil sur le côté d'un MP : même rangée de boutons.
             find: '"user-profile-sidebar-redesign"',
             replacement: {
-                match: /children:\[(?=\(0,\i\.jsx\)\(\i\.\i,\{user:(\i),themeType:\i\.\i\.SIDEBAR\}\))/,
+                // themeType présent sur Canary, absent sur stable : facultatif.
+                match: /children:\[(?=\(0,\i\.jsx\)\(\i\.\i,\{user:(\i)(?:,themeType:\i\.\i\.SIDEBAR)?\}\),\i\.bot\?)/,
                 replace: "children:[$self.renderEye($1),"
             }
         }
