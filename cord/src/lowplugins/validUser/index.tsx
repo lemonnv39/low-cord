@@ -22,7 +22,9 @@ import { type ComponentType, type ReactNode } from "react";
 const logger = new Logger("ValidUser");
 
 // LYING to the type checker here
-const UserFlags = Constants.UserFlags as Record<string, number>;
+// Lu seulement au moment d'une demande : au chargement du plugin, les
+// constantes de Discord ne sont pas encore prêtes.
+const userFlags = () => (Constants.UserFlags ?? {}) as Record<string, number>;
 const badges: Record<string, ProfileBadge> = {
     active_developer: { id: "active_developer", description: "Active Developer", icon: "6bdc42827a38498929a4920da12695d9", link: "https://support-dev.discord.com/hc/en-us/articles/10113997751447" },
     bug_hunter_level_1: { id: "bug_hunter_level_1", description: "Discord Bug Hunter", icon: "2717692c7dca7289b35297368a940dd0", link: "https://support.discord.com/hc/en-us/articles/360046057772-Discord-Bugs" },
@@ -78,7 +80,7 @@ async function fetchUser(id: string) {
     const userObj = UserStore.getUser(id);
     if (!userObj) return;
 
-    const fakeBadges: ProfileBadge[] = Object.entries(UserFlags)
+    const fakeBadges: ProfileBadge[] = Object.entries(userFlags())
         .filter(([, flag]) => !isNaN(flag) && userObj.hasFlag?.(flag))
         .map(([key]) => badges[key.toLowerCase()])
         .filter(isNonNullish);
