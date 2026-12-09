@@ -36,6 +36,7 @@ const BY_PLUGIN: Record<string, Category> = {
     MessageLogger: "messages",
     AutoCorrect: "messages",
     SilentTyping: "messages",
+    ValidUser: "messages",
     // Serveurs
     PermissionsViewer: "servers",
     PingFilter: "servers",

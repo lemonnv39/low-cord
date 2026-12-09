@@ -72,6 +72,9 @@ export const PLUGIN_STRINGS: Record<Lang, Record<string, PluginStrings>> = {
                 maxVoiceEntries: { name: "Événements vocaux gardés", description: "Par personne" },
             },
         },
+        ValidUser: {
+            description: "Répare les mentions « @utilisateur-inconnu » : passe la souris dessus et le vrai pseudo apparaît (le compte est demandé une seule fois à Discord)",
+        },
         VoiceJoinLog: {
             description: "Note qui arrive et qui part dans le salon vocal où tu es (seulement pendant que tu y es). Clic droit sur un salon vocal → « Voir les logs de joins » : heure, compte, ID et action (rejoint, parti, déplacé)",
         },
